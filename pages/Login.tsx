@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { LogIn, User as UserIcon, Lock } from 'lucide-react';
+import { LogIn, User as UserIcon, Lock, Loader2 } from 'lucide-react';
 
 const Login: React.FC = () => {
   const { login } = useAuth();
@@ -10,15 +10,24 @@ const Login: React.FC = () => {
   const [credential, setCredential] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const success = login(credential, password);
-    if (success) {
-      navigate('/');
-    } else {
-      setError('Invalid credentials. Please try again.');
+    setIsLoading(true);
+
+    try {
+      const success = await login(credential, password);
+      if (success) {
+        navigate('/');
+      } else {
+        setError('Invalid credentials. Please try again.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'A communication error occurred. Please try again later.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -45,9 +54,10 @@ const Login: React.FC = () => {
             <input
               type="text"
               placeholder="Username, Email or Mobile"
-              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50"
               value={credential}
               onChange={(e) => setCredential(e.target.value)}
+              disabled={isLoading}
               required
             />
           </div>
@@ -57,18 +67,27 @@ const Login: React.FC = () => {
             <input
               type="password"
               placeholder="Password"
-              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={isLoading}
               required
             />
           </div>
 
           <button
             type="submit"
-            className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out"
+            disabled={isLoading}
+            className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out disabled:bg-indigo-400"
           >
-            Login
+            {isLoading ? (
+              <>
+                <Loader2 className="animate-spin h-5 w-5 mr-2" />
+                Signing in...
+              </>
+            ) : (
+              'Login'
+            )}
           </button>
         </form>
 
@@ -79,9 +98,6 @@ const Login: React.FC = () => {
               Sign up now
             </Link>
           </p>
-          <div className="mt-4 pt-4 border-t text-xs text-gray-400 italic">
-            Default Admin Login: admin / adminPassword123!
-          </div>
         </div>
       </div>
     </div>

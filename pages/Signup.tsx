@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { UserPlus, User, Mail, Smartphone, Lock, ChevronRight } from 'lucide-react';
+import { UserPlus, User, Mail, Smartphone, Lock, ChevronRight, Loader2 } from 'lucide-react';
 import { UserRole } from '../types';
 
 const Signup: React.FC = () => {
@@ -16,16 +16,24 @@ const Signup: React.FC = () => {
     role: UserRole.CUSTOMER
   });
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setIsLoading(true);
     
-    const success = signup(formData);
-    if (success) {
-      navigate('/login');
-    } else {
-      setError('Username already exists. Please choose another.');
+    try {
+      const success = await signup(formData);
+      if (success) {
+        navigate('/login');
+      } else {
+        setError('Signup failed. The username or email may already be in use.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'An unexpected error occurred during signup.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -41,7 +49,7 @@ const Signup: React.FC = () => {
         </div>
 
         {error && (
-          <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6 text-red-700 text-sm animate-pulse">
+          <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6 text-red-700 text-sm">
             {error}
           </div>
         )}
@@ -53,9 +61,10 @@ const Signup: React.FC = () => {
               <input
                 type="text"
                 placeholder="Username"
-                className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-indigo-500"
+                className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-indigo-500 disabled:opacity-50"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                disabled={isLoading}
                 required
               />
             </div>
@@ -64,9 +73,10 @@ const Signup: React.FC = () => {
               <input
                 type="email"
                 placeholder="Email Address"
-                className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-indigo-500"
+                className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-indigo-500 disabled:opacity-50"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                disabled={isLoading}
                 required
               />
             </div>
@@ -77,9 +87,10 @@ const Signup: React.FC = () => {
             <input
               type="tel"
               placeholder="Mobile Number"
-              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-indigo-500"
+              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-indigo-500 disabled:opacity-50"
               value={formData.mobile}
               onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
+              disabled={isLoading}
               required
             />
           </div>
@@ -89,9 +100,10 @@ const Signup: React.FC = () => {
             <input
               type="password"
               placeholder="Create Password"
-              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-indigo-500"
+              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-indigo-500 disabled:opacity-50"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              disabled={isLoading}
               required
             />
           </div>
@@ -108,7 +120,8 @@ const Signup: React.FC = () => {
                   key={item.role}
                   type="button"
                   onClick={() => setFormData({ ...formData, role: item.role })}
-                  className={`py-3 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center justify-center border-2 ${
+                  disabled={isLoading}
+                  className={`py-3 px-2 rounded-xl text-xs font-bold transition flex flex-col items-center justify-center border-2 disabled:opacity-50 ${
                     formData.role === item.role 
                       ? 'bg-indigo-600 text-white border-indigo-600' 
                       : 'bg-white text-gray-600 border-gray-100 hover:border-indigo-200'
@@ -122,10 +135,20 @@ const Signup: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full flex items-center justify-center py-4 px-4 border border-transparent rounded-xl shadow-lg text-base font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition transform active:scale-[0.98] mt-6"
+            disabled={isLoading}
+            className="w-full flex items-center justify-center py-4 px-4 border border-transparent rounded-xl shadow-lg text-base font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition transform active:scale-[0.98] mt-6 disabled:from-indigo-400 disabled:to-purple-400"
           >
-            Create Account
-            <ChevronRight className="ml-2 w-5 h-5" />
+            {isLoading ? (
+              <>
+                <Loader2 className="animate-spin h-5 w-5 mr-2" />
+                Creating account...
+              </>
+            ) : (
+              <>
+                Create Account
+                <ChevronRight className="ml-2 w-5 h-5" />
+              </>
+            )}
           </button>
         </form>
 

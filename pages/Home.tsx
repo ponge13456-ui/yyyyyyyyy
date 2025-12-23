@@ -3,10 +3,10 @@ import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
-import { Play, MessageCircle, Share2, CornerDownRight } from 'lucide-react';
+import { Play, MessageCircle, Share2, CornerDownRight, AlertTriangle } from 'lucide-react';
 
 const Home: React.FC = () => {
-  const { videos, comments, addComment } = useAppContext();
+  const { videos, comments, addComment, error } = useAppContext();
   const { currentUser } = useAuth();
   const [commentTexts, setCommentTexts] = useState<Record<string, string>>({});
 
@@ -23,6 +23,16 @@ const Home: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
+      {error && (
+        <div className="mb-6 bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg shadow-sm flex items-start">
+          <AlertTriangle className="text-amber-500 w-5 h-5 mr-3 mt-0.5 flex-shrink-0" />
+          <div>
+            <p className="text-sm font-bold text-amber-800">Connection Notice</p>
+            <p className="text-xs text-amber-700">{error}</p>
+          </div>
+        </div>
+      )}
+
       <header className="mb-8 text-center">
         <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">Exclusive Content Feed</h1>
         <p className="mt-3 text-xl text-gray-500">
@@ -116,7 +126,7 @@ const Home: React.FC = () => {
             </div>
           </div>
         ))}
-        {filteredVideos.length === 0 && (
+        {filteredVideos.length === 0 && !error && (
           <div className="text-center py-20 bg-white rounded-2xl border border-dashed">
             <p className="text-gray-500">No content available for your role yet. Check back later!</p>
           </div>
