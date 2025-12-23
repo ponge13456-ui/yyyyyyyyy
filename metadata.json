@@ -1,0 +1,8 @@
+{
+  "name": "Influencer Promotion Platform",
+  "description": "A comprehensive influencer and seller promotion dashboard with role-based access, video feeds, and an interactive spin-wheel reward system.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
